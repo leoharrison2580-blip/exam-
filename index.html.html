@@ -1,0 +1,863 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:14px;color:var(--color-text-primary)}
+.page{padding:1rem 0 2rem}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+.nav button{font-size:12px;padding:5px 12px;border-radius:20px;border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-secondary);cursor:pointer}
+.nav button.active{background:#185FA5;color:#fff;border-color:#185FA5}
+.tab{display:none}.tab.active{display:block}
+
+.era{margin-bottom:2rem}
+.era-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:8px 12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)}
+.era-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.era-title{font-size:14px;font-weight:500}
+.era-date{font-size:12px;color:var(--color-text-secondary);margin-left:auto}
+.event-list{border-left:1.5px solid var(--color-border-secondary);padding-left:16px;margin-left:5px}
+.event{margin-bottom:16px;position:relative}
+.event::before{content:'';position:absolute;left:-21px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--color-background-primary);border:2px solid var(--color-border-secondary)}
+.event.hot::before{border-color:#A32D2D;background:#FCEBEB}
+.event-year{font-size:11px;font-weight:500;color:var(--color-text-tertiary);margin-bottom:2px}
+.event-name{font-size:13px;font-weight:500;margin-bottom:4px}
+.event-key{font-size:12px;color:var(--color-text-secondary);line-height:1.7}
+.event-trap{background:#FAEEDA;border-radius:var(--border-radius-md);padding:5px 10px;font-size:11px;color:#633806;margin-top:6px;border-left:2px solid #EF9F27;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0}
+
+.badge-r{display:inline-block;background:#FCEBEB;color:#A32D2D;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:5px;vertical-align:2px}
+.badge-a{display:inline-block;background:#FAEEDA;color:#854F0B;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:5px;vertical-align:2px}
+.badge-b{display:inline-block;background:#E6F1FB;color:#185FA5;font-size:10px;padding:1px 6px;border-radius:10px;margin-left:5px;vertical-align:2px}
+
+.qblock{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:12px 16px;margin-bottom:8px;cursor:pointer;border:0.5px solid transparent}
+.qblock:hover{border-color:var(--color-border-secondary)}
+.qblock.open{background:var(--color-background-primary);border-color:var(--color-border-secondary)}
+.q-head{font-size:13px;font-weight:500;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.arrow{font-size:11px;color:var(--color-text-tertiary);flex-shrink:0;transition:transform .2s;margin-top:2px}
+.qblock.open .arrow{transform:rotate(180deg)}
+.q-body{font-size:13px;color:var(--color-text-secondary);line-height:1.7;margin-top:10px;padding-top:10px;border-top:0.5px solid var(--color-border-tertiary);display:none}
+.qblock.open .q-body{display:block}
+.ans-lbl{font-size:11px;font-weight:500;color:#0C447C;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.trap{background:#FCEBEB;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;border-left:2px solid #E24B4A;padding:5px 10px;font-size:12px;color:#791F1F;margin-top:8px}
+
+.ecard{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;margin-bottom:10px}
+.ecard-type{font-size:10px;font-weight:500;color:#185FA5;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.ecard-title{font-size:14px;font-weight:500;margin-bottom:10px}
+.outline{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px;font-size:12px;line-height:1.9;color:var(--color-text-primary)}
+.num{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#185FA5;color:#fff;font-size:10px;margin-right:5px;flex-shrink:0;vertical-align:-1px}
+.sub{color:var(--color-text-secondary);font-size:12px;padding-left:22px;display:block;line-height:1.7}
+.divider{height:0.5px;background:var(--color-border-tertiary);margin:1.5rem 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px;text-align:center}
+.stat-n{font-size:20px;font-weight:500}
+.stat-l{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.compare-row{display:grid;grid-template-columns:120px 1fr 1fr;gap:0;margin-bottom:2px;font-size:12px}
+.compare-row>div{padding:6px 8px;border:0.5px solid var(--color-border-tertiary)}
+.compare-row>div:first-child{background:var(--color-background-secondary);font-weight:500;color:var(--color-text-secondary)}
+.compare-head{display:grid;grid-template-columns:120px 1fr 1fr;gap:0;margin-bottom:0;font-size:11px;font-weight:500;color:#185FA5}
+.compare-head>div{padding:5px 8px;background:#E6F1FB;border:0.5px solid #B5D4F4}
+.section-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.06em;margin:1.5rem 0 8px}
+</style>
+
+<div class="page">
+<h2 class="sr-only">史纲期末完整复习资料</h2>
+
+<div class="nav">
+  <button class="active" onclick="show('timeline',this)">时间线</button>
+  <button onclick="show('select',this)">选择题库</button>
+  <button onclick="show('compare',this)">易混辨析</button>
+  <button onclick="show('essay',this)">简答论述</button>
+  <button onclick="show('material',this)">材料题</button>
+  <button onclick="show('heart',this)">学习心得</button>
+</div>
+
+<div id="tab-timeline" class="tab active">
+<div class="grid2">
+  <div class="stat"><div class="stat-n" style="color:#A32D2D">8</div><div class="stat-l">必考章节</div></div>
+  <div class="stat"><div class="stat-n" style="color:#185FA5">50分</div><div class="stat-l">卷面总分</div></div>
+</div>
+
+<div class="era">
+  <div class="era-header"><div class="era-dot" style="background:#D85A30"></div><span class="era-title">第一章·近代中国与半殖民地半封建社会</span><span class="era-date">1840—1919</span></div>
+  <div class="event-list">
+    <div class="event hot">
+      <div class="event-year">1840</div>
+      <div class="event-name">鸦片战争<span class="badge-r">必考</span></div>
+      <div class="event-key">
+        中国近代史的开端，中国开始沦为半殖民地半封建社会。<br>
+        近代中国社会两大主要矛盾：①帝国主义与中华民族的矛盾（<b>最主要</b>）②封建主义与人民大众的矛盾。<br>
+        近代中国两大历史任务：①争取民族独立、人民解放②实现国家富强、人民富裕。<br>
+        近代早期反侵略失败原因：经济技术落后＋社会制度腐败。
+      </div>
+      <div class="event-trap">⚠ 最主要矛盾是"帝国主义vs中华民族"，不是封建主义vs人民大众</div>
+    </div>
+    <div class="event">
+      <div class="event-year">1851—1864</div>
+      <div class="event-name">太平天国运动<span class="badge-r">高频</span></div>
+      <div class="event-key">
+        中国近代农民战争最高峰：制定了较完整的革命纲领（《天朝田亩制度》）。<br>
+        《天朝田亩制度》：平均主义，绝对平均分配土地，具有进步意义但违背社会发展规律。<br>
+        《资政新篇》：洪仁玕提出，具有资产阶级性质，是近代中国第一个资本主义性质纲领，<b>但未付诸实施</b>（因战争环境+农民局限性）。<br>
+        失败根本原因：缺乏先进阶级领导（农民阶级自身局限性）。<br>
+        外因：中外反动势力联合镇压。
+      </div>
+      <div class="event-trap">⚠ 《资政新篇》"付诸了实施"——这是错误史实，24-25真题陷阱</div>
+    </div>
+    <div class="event">
+      <div class="event-year">1861—1895</div>
+      <div class="event-name">洋务运动</div>
+      <div class="event-key">
+        地主阶级洋务派（奕訢、曾国藩、李鸿章、左宗棠、张之洞）。<br>
+        主要目的：<b>维护封建统治</b>（非抵制帝国主义，非发展独立资本主义）。<br>
+        "师夷长技"：只学西方技术，不改政治制度。<br>
+        1895年甲午战败，洋务运动宣告失败。
+      </div>
+      <div class="event-trap">⚠ 选择题：洋务运动主要目的是"维护封建统治"，"抵制帝国主义"是错误选项</div>
+    </div>
+    <div class="event">
+      <div class="event-year">1898</div>
+      <div class="event-name">戊戌变法（百日维新）</div>
+      <div class="event-key">
+        资产阶级改良派（康有为、梁启超）。<br>
+        性质：资产阶级性质的政治改良运动——因变法内容在政治经济等领域一定程度上冲击了封建制度，反映了资产阶级政治经济诉求。<br>
+        仅历时103天失败，袁世凯出卖维新派。<br>
+        未从根本上否定封建君主制度。
+      </div>
+    </div>
+    <div class="event hot">
+      <div class="event-year">1894—1911</div>
+      <div class="event-name">资产阶级民主革命<span class="badge-r">必考</span></div>
+      <div class="event-key">
+        1894年兴中会：孙中山<b>第一次</b>提出推翻清王朝、建立资产阶级共和国（在宣誓中）。<br>
+        1905年同盟会：提出三民主义（民族主义、民权主义、民生主义）；革命派vs改良派论战焦点：<b>要不要以革命手段推翻清王朝</b>。<br>
+        1911年武昌起义→辛亥革命：20世纪中国第一次历史巨变，推翻两千多年封建帝制。<br>
+        失败原因：①资产阶级软弱妥协性②未彻底反帝③未发动广大农民④未建立坚强革命政党⑤无彻底土地纲领。<br>
+        说明：资产阶级共和国方案在中国行不通；旧民主主义革命无法完成反帝反封建任务。
+      </div>
+      <div class="event-trap">⚠ 辛亥革命是"推翻两千多年封建帝制"，不是"结束半殖民地半封建社会"（那是1949年）<br>⚠ 第一次提出推翻清王朝是"兴中会宣誓"，不是"同盟会纲领"</div>
+    </div>
+    <div class="event">
+      <div class="event-year">1912—1916</div>
+      <div class="event-name">袁世凯与张勋复辟</div>
+      <div class="event-key">
+        袁世凯、张勋复辟活动很快失败的根本原因：<b>民主共和观念深入人心</b>（不是帝国主义不支持，不是革命派力量强大）。
+      </div>
+    </div>
+    <div class="event">
+      <div class="event-year">1915—1919</div>
+      <div class="event-name">新文化运动</div>
+      <div class="event-key">
+        背景：<b>辛亥革命失败＋北洋军阀统治建立</b>（不是巴黎和会失败，那是五四运动背景）。<br>
+        代表：陈独秀、李大钊、胡适、鲁迅。<br>
+        主要内容：提倡民主科学，批判封建文化，后期传播马克思主义。
+      </div>
+      <div class="event-trap">⚠ 新文化运动开始背景是"辛亥革命失败+北洋军阀统治"，不要混成五四运动背景</div>
+    </div>
+    <div class="event hot">
+      <div class="event-year">1919</div>
+      <div class="event-name">五四运动<span class="badge-r">高频</span></div>
+      <div class="event-key">
+        新民主主义革命开端（与旧民主主义革命分界线）。<br>
+        直接原因：巴黎和会中国外交失败。<br>
+        最能体现性质的口号：<b>"外争国权，内惩国贼"</b>（不是"还我青岛"，不是"废除二十一条"）。
+      </div>
+      <div class="event-trap">⚠ 最能体现五四性质的口号是"外争国权，内惩国贼"——反帝反封建的双重性质</div>
+    </div>
+  </div>
+</div>
+
+<div class="era">
+  <div class="era-header"><div class="era-dot" style="background:#185FA5"></div><span class="era-title">第二章·新民主主义革命时期</span><span class="era-date">1921—1949</span></div>
+  <div class="event-list">
+    <div class="event hot">
+      <div class="event-year">1921</div>
+      <div class="event-name">中国共产党成立（中共一大）<span class="badge-r">必考</span></div>
+      <div class="event-key">
+        中国历史上"开天辟地的大事件"。<br>
+        参加代表：<b>13人</b>（非50多人；50多人是错误选项）。<br>
+        湖南代表：毛泽东、何叔衡。上海代表：李达、李汉俊。<br>
+        "南陈北李"（陈独秀、李大钊）<b>均未到场</b>。<br>
+        一大<b>未提出"民主革命"纲领</b>（提出的是党的纲领：实现社会主义、共产主义，斗争目标是推翻资产阶级政权）。<br>
+        带来新变化：新的指导思想（马克思主义）、新的革命纲领、群众路线的方法。
+      </div>
+      <div class="event-trap">⚠ 一大代表13人不是50多人；"南陈北李"未到场是正确史实；一大未提"民主革命纲领"</div>
+    </div>
+    <div class="event">
+      <div class="event-year">1924—1927</div>
+      <div class="event-name">国民大革命（第一次国共合作）</div>
+      <div class="event-key">
+        1924年国共合作，建立黄埔军校。<br>
+        1926年北伐战争开始。<br>
+        1927年蒋介石"四一二"反革命政变→大革命失败。<br>
+        新民主主义革命三大法宝：统一战线、武装斗争、<b>党的建设</b>（不是群众路线！）
+      </div>
+      <div class="event-trap">⚠ 三大法宝第三条是"党的建设"，选择题经常把"群众路线"混进去</div>
+    </div>
+    <div class="event hot">
+      <div class="event-year">1927</div>
+      <div class="event-name">八七会议<span class="badge-r">高频</span></div>
+      <div class="event-key">
+        大革命失败后，中共在汉口召开八七会议。<br>
+        内容：纠正陈独秀右倾机会主义错误；确立土地革命和武装反抗国民党的总方针。<br>
+        意义：实现由大革命失败到<b>土地革命战争兴起的历史性转变</b>。<br>
+        毛泽东提出："政权是由枪杆子中取得的。"
+      </div>
+    </div>
+    <div class="event">
+      <div class="event-year">1927—1937</div>
+      <div class="event-name">土地革命战争（第二次国内革命战争）</div>
+      <div class="event-key">
+        农村包围城市、武装夺取政权道路（毛泽东开创）。<br>
+        选择此道路的依据：①中国内无民主制度外无民族独立②敌人长期占据中心城市，农村是薄弱环节③经济政治发展不平衡④农民占绝大多数是主力军（注意：<b>工人不是此题答案</b>）。<br>
+        1930年《星星之火，可以燎原》：针对党内和红军中"红旗到底打得多久"的疑问。<br>
+        1934—1936年长征：遵义会议确立毛泽东领导地位。
+      </div>
+    </div>
+    <div class="event hot">
+      <div class="event-year">1935.12</div>
+      <div class="event-name">瓦窑堡会议<span class="badge-r">高频</span></div>
+      <div class="event-key">
+        内容：确立<b>抗日民族统一战线方针</b>（建立广泛的抗日民族统一战线的策略路线）。<br>
+        背景：九一八事变（1931）后民族矛盾上升为主要矛盾。
+      </div>
+    </div>
+    <div class="event hot">
+      <div class="event-year">1937—1945</div>
+      <div class="event-name">抗日战争<span class="badge-r">必考</span></div>
+      <div class="event-key">
+        1931年九一八事变：中国抗日战争的<b>起点</b>，也是世界反法西斯战争的序幕。<br>
+        1937年七七事变：全面抗战爆发。<br>
+        两个战场：正面战场（国民党）＋敌后战场（共产党）。<br>
+        中国共产党是抗战的<b>中流砥柱</b>。<br>
+        游击战争具有战略地位（不是单独作战，是配合正规军；是大规模的；是进攻战）。<br>
+        抗日民主政权实行<b>"三三制"</b>原则（抗战时期，不是其他时期）。<br>
+        重庆谈判（1945）：毛泽东参加目的是<b>争取和平民主</b>，签《双十协定》。
+      </div>
+      <div class="event-trap">⚠ 游击战争"主要是单独作战"——这是错误选项（实为配合正规军）<br>⚠ "三三制"是抗战时期，不是解放战争或土地革命时期</div>
+    </div>
+    <div class="event">
+      <div class="event-year">1946—1949</div>
+      <div class="event-name">解放战争</div>
+      <div class="event-key">
+        战后中国面临两条道路：新民主主义中国 vs 半殖民地半封建中国。<br>
+        1947年《中国土地法大纲》：废除封建土地制度。<br>
+        三大战役：辽沈、淮海、平津——歼灭国民党主力。<br>
+        1949年4月渡江战役→解放南京→1949年10月1日中华人民共和国成立。
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="era">
+  <div class="era-header"><div class="era-dot" style="background:#0F6E56"></div><span class="era-title">第三章·社会主义革命与建设</span><span class="era-date">1949—1978</span></div>
+  <div class="event-list">
+    <div class="event hot">
+      <div class="event-year">1953—1956</div>
+      <div class="event-name">过渡时期总路线与三大改造<span class="badge-r">高频</span></div>
+      <div class="event-key">
+        过渡时期总路线（1953）："一化三改"——工业化＋对农业、手工业、资本主义工商业改造。<br>
+        对资本主义工商业改造：<b>和平赎买</b>政策（不是剥夺没收）。<br>
+        对农业、手工业：互助合作→农业生产合作社。<br>
+        1956年三大改造基本完成：标志进入<b>全面建设社会主义历史阶段</b>（不是新民主主义革命胜利，那是1949年）。<br>
+        党在过渡时期总路线最显著特点：<b>社会主义建设与改造同时并举</b>。
+      </div>
+      <div class="event-trap">⚠ 对资本主义工商业是"和平赎买"而非剥夺没收<br>⚠ 1956年改造完成→"进入全面建设社会主义阶段"，不是"新民主主义革命基本胜利"</div>
+    </div>
+    <div class="event hot">
+      <div class="event-year">1956.4</div>
+      <div class="event-name">《论十大关系》<span class="badge-r">必考</span></div>
+      <div class="event-key">
+        毛泽东在中共中央政治局扩大会议上的报告。<br>
+        意义：开始探索适合中国国情的社会主义建设道路的<b>标志</b>。<br>
+        背景：苏共二十大批判斯大林，中共决心走自己的道路（"他们走过的弯路你还想走？"）。<br>
+        表明：以毛泽东为代表的中共党人<b>开始探索自己的社会主义建设道路</b>（不是"已经突破苏联模式"，那是错误表述）。
+      </div>
+      <div class="event-trap">⚠ 《论十大关系》="开始探索"自己道路的标志；《关于正确处理人民内部矛盾》="第一次系统阐述社会主义矛盾"——两者不同，经常混考</div>
+    </div>
+    <div class="event">
+      <div class="event-year">1957</div>
+      <div class="event-name">《关于正确处理人民内部矛盾的问题》</div>
+      <div class="event-key">
+        毛泽东<b>第一次系统阐述</b>社会主义社会矛盾问题的著作。<br>
+        提出社会主义社会有两类矛盾：敌我矛盾和人民内部矛盾，两者性质不同处理方法不同。
+      </div>
+    </div>
+    <div class="event">
+      <div class="event-year">1958—1976</div>
+      <div class="event-name">严重曲折时期</div>
+      <div class="event-key">
+        "大跃进"（1958）：急于求成，违背客观规律，造成严重经济困难。<br>
+        "文化大革命"（1966—1976）：严重错误，但党的性质和国家性质未改变。<br>
+        正确处理改革开放前后两个历史时期的关系：不能用后者否定前者，也不能用前者否定后者。
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="era">
+  <div class="era-header"><div class="era-dot" style="background:#534AB7"></div><span class="era-title">第四章·改革开放与中国特色社会主义新时代</span><span class="era-date">1978—至今</span></div>
+  <div class="event-list">
+    <div class="event">
+      <div class="event-year">1978</div>
+      <div class="event-name">十一届三中全会</div>
+      <div class="event-key">
+        党的历史上伟大的历史转折：确立改革开放路线，以经济建设为中心，实行改革开放。<br>
+        重新确立解放思想、实事求是的思想路线。
+      </div>
+    </div>
+    <div class="event hot">
+      <div class="event-year">1982</div>
+      <div class="event-name">十二大<span class="badge-r">必考</span></div>
+      <div class="event-key">
+        邓小平提出：<b>"走自己的道路，建设有中国特色的社会主义"</b>。<br>
+        这是"建设中国特色社会主义"概念正式提出的场合。
+      </div>
+    </div>
+    <div class="event">
+      <div class="event-year">1992</div>
+      <div class="event-name">邓小平南巡讲话<span class="badge-a">陷阱</span></div>
+      <div class="event-key">
+        视察武昌、深圳、珠海、上海等地。<br>
+        要点：①革命是解放生产力，<b>改革也是解放生产力</b>②不坚持社会主义改革开放只能是死路一条③逐步实现共同富裕。<br>
+        <b>不属于要点</b>："社会主义与资本主义本质区别在于是否建立了市场经济体制"（这是错误表述，是陷阱选项D）。
+      </div>
+      <div class="event-trap">⚠ "社会主义与资本主义本质区别在于市场经济体制"——错误！这是22-23历年题D选项陷阱</div>
+    </div>
+    <div class="event hot">
+      <div class="event-year">2012</div>
+      <div class="event-name">党的十八大<span class="badge-r">必考</span></div>
+      <div class="event-key">
+        总依据：社会主义初级阶段。<br>
+        总布局：五位一体（经济、政治、文化、社会、生态文明建设）。<br>
+        总任务：<b>实现社会主义现代化和中华民族伟大复兴</b>。
+      </div>
+    </div>
+    <div class="event hot">
+      <div class="event-year">2017</div>
+      <div class="event-name">党的十九大·中国特色社会主义新时代<span class="badge-r">必考</span></div>
+      <div class="event-key">
+        社会主要矛盾转化：<b>人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾</b>。<br>
+        两步走战略：①2020—2035基本实现现代化②2035—2050建成富强民主文明和谐美丽的社会主义现代化强国。
+      </div>
+    </div>
+    <div class="event">
+      <div class="event-year">2020—2021</div>
+      <div class="event-name">第一个百年奋斗目标实现</div>
+      <div class="event-key">
+        全面建成小康社会，历史性解决绝对贫困问题。<br>
+        正在向第二个百年奋斗目标迈进。
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="tab-select" class="tab">
+<div class="section-label">全部高频选择题 · 点击查看答案</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">必考</span> 近代中国社会最主要的矛盾是？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    D. 帝国主义与中华民族的矛盾
+    <div class="trap">⚠ 近代中国有两大矛盾，但最主要的是帝国主义与中华民族的矛盾，封建主义与人民大众的矛盾是第二位的</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-a">陷阱</span> 列强没能对中国实施殖民统治（如英国在印度那样），哪项不是原因？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    C. 中国封建势力拒绝与列强合作
+    <div class="trap">⚠ 事实上中国封建势力是与列强勾结合作的（慈禧"量中华之物力，结与国之欢心"），所以C是错误史实，即"不是原因"的选项</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">高频</span> 喊出"振兴中华"时代最强音的是？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    D. 孙中山（1894年兴中会成立时提出）
+    <div class="trap">⚠ 不是林则徐、魏源、严复</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">必考</span> 太平天国运动失败的最根本原因？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    C. 缺乏先进阶级的领导（农民阶级的局限性）
+    <div class="trap">⚠ "清政府和外国列强的联合打击"是外因不是根本原因；"无法保持团结"是内部原因但不是根本</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-a">陷阱</span> 洋务派兴办洋务运动的主要目的？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    B. 维护封建统治
+    <div class="trap">⚠ 不是"抵制帝国主义侵略"，不是"发展独立的资本主义"——洋务运动是为了巩固清朝统治</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-a">陷阱</span> 戊戌维新是资产阶级性质的改良运动，原因是？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    C. 在政治经济等领域一定程度上冲击了封建制度，反映了资产阶级政治经济诉求
+    <div class="trap">⚠ A项错误：戊戌变法并未从根本上否定封建君主制度（它仍保留皇帝）；D项错误：戊戌变法没有彻底性</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">高频</span> 1905—1907年革命派vs改良派论战的焦点？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    A. 要不要以革命手段推翻清王朝
+    <div class="trap">⚠ 不是"要不要推翻帝制实行共和"（这是第二层问题），核心焦点是革命还是改良</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">必考</span> 毛泽东说辛亥革命"只把一个皇帝赶跑"，是指？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    B. 反帝反封建的革命任务没有完成
+    <div class="trap">⚠ 不是"没有推翻帝制"（它确实推翻了帝制），不是"袁世凯窃夺成果"（那是表象）——深层含义是革命任务未完成</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">高频</span> 新文化运动开始的主要背景？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    A. 辛亥革命的失败和北洋军阀统治的建立
+    <div class="trap">⚠ 巴黎和会外交失败是五四运动背景；中国共产党建立是1921年</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">必考</span> 最能体现五四运动性质的口号？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    C. 外争国权，内惩国贼
+    <div class="trap">⚠ "还我青岛""废除二十一条""拒绝在和约上签字"都不能完整体现反帝反封建双重性质</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">必考</span> 中共建立后采取的路线，是民族资产阶级不可能采取的？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    B. 群众路线的方法
+    <div class="trap">⚠ 注意：这里"群众路线"是中共独特的，而统一战线、武装斗争也是中共特有，但题目问的是"不久就开始采取"的路线，答案指群众路线</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">高频</span> 《星星之火，可以燎原》针对的是什么问题？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    D. "红旗到底打得多久"的疑问
+    <div class="trap">⚠ 不是"御敌于国门之外"（那是消极防御思想），不是"在全国先争取群众"（那是李立三路线），选项里只有D最符合《星星之火》针对的悲观情绪</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-a">陷阱</span> 农村包围城市道路，哪一项不是根据？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案（不是根据的那项）</div>
+    B. 工人占人口绝大多数，是民主革命的主力军
+    <div class="trap">⚠ 中国实际情况是农民占绝大多数，工人占少数——所以B是错误史实，不是走农村包围城市道路的根据</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-a">陷阱</span> 抗日战争中游击战争具有战略地位，哪项不是原因？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案（不是原因的那项）</div>
+    A. 主要是单独作战，而不是配合正规军作战
+    <div class="trap">⚠ 事实上敌后游击战争是配合正规军的，"单独作战"是错误表述</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">高频</span> 抗日战争时期民主政权实行"三三制"原则？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    B. 抗日战争时期（不是解放战争、土地革命、大革命时期）
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">高频</span> 毛泽东参加重庆谈判的主要目的？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    A. 争取和平民主
+    <div class="trap">⚠ 不是"结束国共内战"（内战当时还未大规模爆发），不是"联合抗美"，主要是争取和平建国</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">必考</span> 对资本主义工商业社会主义改造采用什么政策？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    C. 和平赎买（国家出资购买资本家的企业）
+    <div class="trap">⚠ 不是"剥夺没收"——这是中国社会主义改造的重大创举，体现了对民族资产阶级的和平过渡</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">必考</span> 1956年社会主义改造完成后标志着？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    A. 进入了全面建设社会主义的历史阶段
+    <div class="trap">⚠ 不是"半殖民地半封建社会结束"（1949年已结束）；不是"新民主主义革命基本胜利"（1949年已胜利）</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">必考</span> 《论十大关系》报告表明中共党人？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    B. 开始探索自己的社会主义建设道路
+    <div class="trap">⚠ 不是"已经突破社会主义苏联模式"（那是错误表述，《论十大关系》只是开始探索，并未突破苏联模式）</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">必考</span> 第一次系统阐述社会主义社会矛盾问题的著作？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    C. 《关于正确处理人民内部矛盾的问题》（1957年）
+    <div class="trap">⚠ 不是《论十大关系》（那是探索道路的标志），也不是《矛盾论》（那是1937年哲学著作，讲普遍矛盾规律）</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-a">陷阱</span> 邓小平南巡讲话哪项不属于要点？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案（不属于要点）</div>
+    D. 社会主义与资本主义的本质区别在于是否建立了市场经济体制
+    <div class="trap">⚠ 邓小平讲的是计划和市场都是手段、社会主义也可以有市场经济——本质区别不在于市场经济体制本身</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">必考</span> 邓小平在哪届大会提出"建设中国特色社会主义"？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    十二大（1982年）
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">必考</span> 党的十八大报告：总任务是？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    D. 实现社会主义现代化和中华民族伟大复兴
+    <div class="trap">⚠ 区分：总依据=社会主义初级阶段；总布局=五位一体；总任务=现代化+民族复兴</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">必考</span> 新时代社会主要矛盾转化为？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    D. 人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾
+    <div class="trap">⚠ 旧矛盾（1981—2017）是"物质文化需要与落后生产力之间的矛盾"；新矛盾强调"美好生活需要"和"不平衡不充分"</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-a">陷阱</span> 太平天国运动是农民战争最高峰，主要因为？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    A. 制定了比较完整的革命纲领
+    <div class="trap">⚠ 不是"规模空前"（规模大不代表质量高），"最高峰"体现在纲领的系统性和完整性上</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">高频</span> 袁世凯、张勋复辟失败的根本原因？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    D. 民主共和观念深入人心
+    <div class="trap">⚠ 根本原因在于社会思想变革，帝制已不得人心；不是"帝国主义不支持"（那是外因）</div>
+  </div>
+</div>
+
+<div class="qblock" onclick="tQ(this)">
+  <div class="q-head"><span><span class="badge-r">高频</span> 党在过渡时期总路线最显著的特点？</span><span class="arrow">▾</span></div>
+  <div class="q-body">
+    <div class="ans-lbl">答案</div>
+    D. 社会主义建设与改造同时并举
+    <div class="trap">⚠ 这是"一化三改"的精髓：工业化（建设）与三大改造（改造）同步推进</div>
+  </div>
+</div>
+</div>
+
+<div id="tab-compare" class="tab">
+<div class="section-label">最容易混淆的知识点对比</div>
+
+<div class="ecard">
+  <div class="ecard-type">必须区分</div>
+  <div class="ecard-title">《论十大关系》vs《关于正确处理人民内部矛盾的问题》</div>
+  <div class="compare-head"><div>对比项</div><div>《论十大关系》1956</div><div>《关于正确处理人民内部矛盾》1957</div></div>
+  <div class="compare-row"><div>核心意义</div><div>开始探索中国社会主义建设道路的标志</div><div>第一次系统阐述社会主义社会矛盾问题</div></div>
+  <div class="compare-row"><div>主要内容</div><div>讨论经济、政治十大关系，确立独立道路方向</div><div>提出两类矛盾（敌我矛盾 vs 人民内部矛盾）</div></div>
+  <div class="compare-row"><div>场合</div><div>中央政治局扩大会议</div><div>最高国务会议</div></div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">必须区分</div>
+  <div class="ecard-title">三大法宝 vs 党的建设vs群众路线</div>
+  <div class="outline" style="font-size:12px;line-height:2">
+    新民主主义革命三大法宝（毛泽东总结）：<br>
+    <span class="num">1</span>统一战线　<span class="num">2</span>武装斗争　<span class="num">3</span><b>党的建设</b><br><br>
+    ⚠ "群众路线"不是三大法宝之一！群众路线是党的根本工作路线，是党的建设的重要内容，但不单独列为"三大法宝"。<br>
+    ⚠ 选择题经常用"群众路线"替换"党的建设"作为陷阱选项。
+  </div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">必须区分</div>
+  <div class="ecard-title">几个"第一次"</div>
+  <div class="compare-head"><div>事件</div><div>是什么"第一次"</div><div>时间</div></div>
+  <div class="compare-row"><div>兴中会宣誓</div><div>孙中山第一次提出推翻清王朝、建立共和国</div><div>1894</div></div>
+  <div class="compare-row"><div>《论十大关系》</div><div>开始探索中国社会主义道路（标志性）</div><div>1956</div></div>
+  <div class="compare-row"><div>《正确处理人民内部矛盾》</div><div>第一次系统阐述社会主义社会矛盾</div><div>1957</div></div>
+  <div class="compare-row"><div>抗战胜利</div><div>近代以来抗击外敌第一次完全胜利</div><div>1945</div></div>
+  <div class="compare-row"><div>十二大</div><div>第一次正式提出"中国特色社会主义"</div><div>1982</div></div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">必须区分</div>
+  <div class="ecard-title">各时期"主要矛盾"演变</div>
+  <div class="compare-head"><div>时期</div><div>主要矛盾</div><div>出处</div></div>
+  <div class="compare-row"><div>近代中国</div><div>帝国主义vs中华民族（最主要）</div><div>半殖民地半封建社会性质决定</div></div>
+  <div class="compare-row"><div>1956—1981</div><div>人民对于经济文化迅速发展的需要vs落后生产力</div><div>八大（1956）</div></div>
+  <div class="compare-row"><div>1981—2017</div><div>人民日益增长的物质文化需要vs落后生产力</div><div>十一届六中全会</div></div>
+  <div class="compare-row"><div>新时代（2017—）</div><div>美好生活需要vs不平衡不充分的发展</div><div>十九大</div></div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">必须区分</div>
+  <div class="ecard-title">几个重要节点的"标志意义"</div>
+  <div class="compare-head"><div>节点</div><div>标志的历史意义</div><div>常见错误</div></div>
+  <div class="compare-row"><div>1840年鸦片战争</div><div>中国近代史开端；半殖民地化开始</div><div>混成"完全沦为"（那是1901辛丑条约）</div></div>
+  <div class="compare-row"><div>1901年辛丑条约</div><div>中国完全沦为半殖民地半封建社会</div><div>混成1840年</div></div>
+  <div class="compare-row"><div>1919年五四运动</div><div>新民主主义革命开端</div><div>混成旧民主主义革命</div></div>
+  <div class="compare-row"><div>1949年新中国成立</div><div>半殖民地半封建社会结束；新民主主义革命胜利</div><div>混成社会主义社会开始（那是1956年）</div></div>
+  <div class="compare-row"><div>1956年三大改造完成</div><div>社会主义基本制度确立；进入全面建设阶段</div><div>混成新民主主义革命胜利</div></div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">高频陷阱汇总</div>
+  <div class="ecard-title">12个最常出错的点</div>
+  <div class="outline" style="font-size:12px;line-height:2.1">
+    <span class="num">1</span>《资政新篇》具资产阶级性质但<b>未付诸实施</b><br>
+    <span class="num">2</span>中共一大代表<b>13人</b>，非50多人<br>
+    <span class="num">3</span>"南陈北李"<b>均未到场</b>（正确史实，非错误）<br>
+    <span class="num">4</span>三大法宝第三条是<b>党的建设</b>，不是群众路线<br>
+    <span class="num">5</span>洋务运动目的是<b>维护封建统治</b>，不是抵制帝国主义<br>
+    <span class="num">6</span>第一次提出推翻清王朝是<b>兴中会宣誓</b>，不是同盟会<br>
+    <span class="num">7</span>五四运动最能体现性质的口号是<b>外争国权，内惩国贼</b><br>
+    <span class="num">8</span>新文化运动背景是<b>辛亥革命失败+北洋军阀</b>，不是巴黎和会<br>
+    <span class="num">9</span>对资本主义工商业改造用<b>和平赎买</b>，不是剥夺没收<br>
+    <span class="num">10</span>《论十大关系》=探索道路标志；《正确处理矛盾》=<b>第一次系统阐述社会主义矛盾</b><br>
+    <span class="num">11</span>南巡讲话：社会主义vs资本主义本质区别<b>不是</b>市场经济体制<br>
+    <span class="num">12</span>辛亥革命=推翻帝制，<b>不是</b>结束半殖民地半封建社会
+  </div>
+</div>
+</div>
+
+<div id="tab-essay" class="tab">
+<div class="section-label">简答题 · 全部框架</div>
+
+<div class="ecard">
+  <div class="ecard-type">简答 · 必考</div>
+  <div class="ecard-title">辛亥革命失败的原因及说明了什么？</div>
+  <div class="outline">
+    <b>失败原因（答三点）</b><br>
+    <span class="num">1</span><b>客观</b>：中外反动势力联合，过于强大，革命力量相对弱小<br>
+    <span class="num">2</span><b>主观根本</b>：资产阶级的软弱性与妥协性<br>
+    <span class="sub">→ 不敢彻底反帝（对帝国主义抱有幻想）</span>
+    <span class="sub">→ 未能充分发动和依靠广大农民</span>
+    <span class="sub">→ 未能建立坚强有力的革命政党</span>
+    <span class="num">3</span><b>纲领局限</b>：三民主义没有彻底的土地纲领，未触动封建土地所有制<br><br>
+    <b>说明了什么（答两点）</b><br>
+    <span class="num">1</span>资产阶级共和国的方案在半殖民地半封建的中国行不通<br>
+    <span class="num">2</span>帝国主义与封建势力相勾结，资产阶级领导的旧民主主义革命无法完成反帝反封建的历史任务，中国革命需要新的领导力量和指导思想
+  </div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">简答 · 备用</div>
+  <div class="ecard-title">太平天国运动失败的原因及教训？</div>
+  <div class="outline">
+    <span class="num">1</span><b>根本原因</b>：缺乏先进阶级的领导，农民阶级自身局限性（政治、经济、思想局限）<br>
+    <span class="num">2</span>中外反动势力的联合镇压（外因）<br>
+    <span class="num">3</span>领导集团内部分裂（天京事变）<br>
+    <span class="num">4</span>《天朝田亩制度》的平均主义方案违背历史规律，不能真正解放生产力<br><br>
+    <b>教训</b>：农民阶级不能领导中国革命取得胜利，需要先进阶级领导
+  </div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">简答 · 备用</div>
+  <div class="ecard-title">中国共产党成立的历史意义（为什么是"开天辟地的大事件"）？</div>
+  <div class="outline">
+    <span class="num">1</span><b>新的指导思想</b>：马克思主义（科学理论指导），而不是封建主义、改良主义、无政府主义<br>
+    <span class="num">2</span><b>新的革命纲领</b>：彻底的反帝反封建纲领（旧民主主义革命从未做到）<br>
+    <span class="num">3</span><b>新的革命方法</b>：群众路线——深入发动工农群众（民族资产阶级和小资产阶级政党不可能也不会做）<br>
+    <span class="num">4</span><b>新的革命前途</b>：不是建立资产阶级共和国，而是实现社会主义、共产主义<br>
+    结论：中国革命的面貌焕然一新，从此有了一个能够领导革命的坚强核心
+  </div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">简答 · 备用</div>
+  <div class="ecard-title">新民主主义革命胜利的原因（三大法宝）？</div>
+  <div class="outline">
+    <span class="num">1</span><b>统一战线</b>：团结一切可以团结的力量，孤立和打击最主要的敌人<br>
+    <span class="num">2</span><b>武装斗争</b>：以革命的武装力量反对武装的反革命，这是中国革命的主要斗争形式<br>
+    <span class="num">3</span><b>党的建设</b>：加强党的思想建设、组织建设、作风建设，保持党的先进性和战斗力<br>
+    三者关系：党的领导是统一战线和武装斗争的前提，统一战线和武装斗争是两个基本武器，党的建设是伟大工程
+  </div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">简答 · 备用</div>
+  <div class="ecard-title">抗日战争中中国共产党为什么是中流砥柱？</div>
+  <div class="outline">
+    <span class="num">1</span>倡导并建立抗日民族统一战线，推动国共合作共同抗日<br>
+    <span class="num">2</span>坚持全面抗战路线（人民战争），反对片面抗战路线<br>
+    <span class="num">3</span>开辟敌后战场，建立抗日根据地，长期坚持抗战<br>
+    <span class="num">4</span>制定正确战略战术（持久战理论），提供了科学的理论指导<br>
+    <span class="num">5</span>在思想政治上发挥了引领作用，维护了抗战的正确方向
+  </div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">论述 · 备用</div>
+  <div class="ecard-title">中国走农村包围城市道路的历史依据？</div>
+  <div class="outline">
+    <span class="num">1</span>中国内无民主制度，外无民族独立，无法走西方议会道路<br>
+    <span class="num">2</span>敌人长期占据中心城市，城市中革命力量薄弱；农村是敌人统治的薄弱环节<br>
+    <span class="num">3</span>中国经济政治发展极不平衡（地域广大，地方割据），给革命力量保存创造条件<br>
+    <span class="num">4</span>农民占人口绝大多数，是民主革命的主力军，农村具备广阔的回旋余地<br>
+    结论：毛泽东根据中国国情，把马克思主义普遍原理与中国革命具体实践相结合，找到了正确道路
+  </div>
+</div>
+</div>
+
+<div id="tab-material" class="tab">
+<div class="section-label">材料题答题法 · 三步走</div>
+
+<div class="ecard">
+  <div class="ecard-type">通用方法</div>
+  <div class="ecard-title">三步答题法</div>
+  <div class="outline">
+    <span class="num">1</span><b>读材料，找关键句</b>：在材料中画出与问题直接相关的句子，提炼核心观点<br>
+    <span class="num">2</span><b>结合书本知识</b>：把材料观点对应到课本章节知识点，补充书本内容（不能只抄材料）<br>
+    <span class="num">3</span><b>上升意义</b>：从历史意义、现实启示、理论价值三个维度升华总结<br><br>
+    答题格式：材料说明了……（引材料）→ 结合史实……（补知识）→ 这说明/启示……（升意义）
+  </div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">24-25真题 · 第一问</div>
+  <div class="ecard-title">分析中国人民抗日战争胜利的意义</div>
+  <div class="outline">
+    <span class="num">1</span><b>民族意义</b>：近代以来中国抗击外敌入侵的第一次完全胜利，彻底粉碎日本军国主义殖民奴役图谋，洗刷了近代屡战屡败的民族耻辱<br>
+    <span class="num">2</span><b>国际地位</b>：重新确立了中国在世界上的大国地位，赢得了世界爱好和平人民的尊敬<br>
+    <span class="num">3</span><b>复兴意义</b>：开辟了中华民族伟大复兴的光明前景，开启了古老中国凤凰涅槃、浴火重生的新征程<br>
+    <span class="num">4</span><b>世界贡献</b>：支撑起世界反法西斯战争东方主战场；遏止日本北进苏联计划；推迟日军南进；为"先欧后亚"大战略提供保障；为反法西斯统一战线建立贡献力量<br>
+    <span class="num">5</span><b>起点意义</b>：九一八事变（1931）是中国抗战起点，也是世界反法西斯战争序幕，中国开始时间最早、持续时间最长
+  </div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">24-25真题 · 第二问</div>
+  <div class="ecard-title">"东方主战场再发现"说明了什么？对构建全面反法西斯战争历史的意义？</div>
+  <div class="outline">
+    <b>说明了什么（三点）</b><br>
+    <span class="num">1</span><b>历史叙述权问题</b>：西方长期存在"忽视中国说""西方中心说"，遮蔽了中国抗战的历史贡献；"再发现"说明主动争取历史话语权的必要性<br>
+    <span class="num">2</span><b>历史客观性</b>：中国抗战开始最早（1931年九一八）、持续最长（14年），是二战起点而非配角；苏联检察官克伦斯基亦证实1931年9月18日是二战最合理的开端<br>
+    <span class="num">3</span><b>防范历史虚无主义</b>：需警惕"二战六年论""日本受害论"等四大错误史观的危害，防止其演变为对中国崛起的文化政治压制<br><br>
+    <b>对构建全面反法西斯战争历史的意义（两点）</b><br>
+    <span class="num">4</span>有助于还原历史真相，承认中苏两国作为亚欧两大主战场的决定性贡献，纠正以西方为中心的片面叙事<br>
+    <span class="num">5</span>维护纽伦堡、远东两大审判的正义性与权威性，捍卫战后国际秩序，反对任何开历史倒车的图谋
+  </div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">备用材料题方向</div>
+  <div class="ecard-title">若考辛亥革命或五四运动材料题，参考框架</div>
+  <div class="outline">
+    <b>辛亥革命材料题常见问法：意义 / 局限性</b><br>
+    意义：推翻帝制、建立民国、颁布《临时约法》、民主共和观念深入人心、促进资本主义发展<br>
+    局限：未完成反帝反封建任务；果实被袁世凯窃取；资产阶级软弱妥协性<br><br>
+    <b>五四运动材料题常见问法：性质 / 意义</b><br>
+    性质：彻底反帝反封建的爱国运动；新民主主义革命开端<br>
+    意义：促进马克思主义传播；促进工人阶级觉醒；推动中国共产党成立
+  </div>
+</div>
+</div>
+
+<div id="tab-heart" class="tab">
+<div class="section-label">学习心得 · 开放题（10分）</div>
+
+<div class="ecard">
+  <div class="ecard-type">评分要点</div>
+  <div class="ecard-title">怎么写才能拿高分？</div>
+  <div class="outline">
+    <span class="num">1</span><b>选定一个章节</b>：不要泛泛而谈，聚焦一个具体内容（推荐：抗日战争、中共建立、辛亥革命）<br>
+    <span class="num">2</span><b>写出"收获了什么"</b>：知识层面学到了什么历史事实或规律<br>
+    <span class="num">3</span><b>写出"感悟/启示"</b>：这段历史对今天/对自己有什么意义<br>
+    <span class="num">4</span><b>联系现实</b>：可以联系新时代、中华民族复兴、爱国主义、青年责任等<br>
+    字数：150—200字，不用太长，言之有物最重要
+  </div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">范文一 · 抗日战争</div>
+  <div class="ecard-title">可直接使用（适当改写即可）</div>
+  <div class="outline" style="line-height:2">
+    本学期令我印象最深的是抗日战争这一章。通过学习，我认识到抗战胜利是近代以来中国第一次完全意义上的反侵略胜利，这一胜利绝非偶然，而是中国共产党倡导建立的抗日民族统一战线凝聚全民族力量的结果。<br><br>
+    让我感触颇深的是，中国不仅为自身命运而战，更为世界反法西斯战争作出了决定性贡献，撑起了东方主战场，遏制了日本北进苏联的步伐。然而这段历史长期在西方叙事中被忽视，"东方主战场的再发现"提醒我们，历史的话语权同样需要争取。作为新时代青年，铭记历史、珍视和平、增强民族自信心，是对先辈牺牲最好的告慰。
+  </div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">范文二 · 中国共产党建立</div>
+  <div class="ecard-title">可直接使用（适当改写即可）</div>
+  <div class="outline" style="line-height:2">
+    本学期最令我震撼的是中国共产党建立这一章节。从太平天国到洋务运动，从戊戌变法到辛亥革命，中国人民进行了一次次艰辛探索，却一次次以失败告终。直到中国共产党的成立，才真正带来了马克思主义的科学指导和彻底的反帝反封建纲领。<br><br>
+    这让我深刻理解了为什么说中共建立是"开天辟地的大事件"——它不是偶然，而是历史的必然选择。没有共产党就没有新中国，这句话在具体的历史对比中显得尤为真实。联系今天，党的领导是中国特色社会主义最本质的特征，坚定"四个自信"，对我们当代青年同样具有深刻意义。
+  </div>
+</div>
+
+<div class="ecard">
+  <div class="ecard-type">范文三 · 辛亥革命</div>
+  <div class="ecard-title">可直接使用（适当改写即可）</div>
+  <div class="outline" style="line-height:2">
+    通过本学期的学习，我对辛亥革命有了更全面的认识。辛亥革命推翻了两千多年的封建帝制，使民主共和观念深入人心，是20世纪中国历史的第一次巨变，其历史功绩不可磨灭。<br><br>
+    但辛亥革命最终未能完成反帝反封建的历史任务，根源在于资产阶级的软弱性与妥协性——不敢彻底反帝，未能发动广大农民，这使它注定走向失败。这段历史深刻说明了：在半殖民地半封建的中国，只有无产阶级及其政党才能领导革命走向胜利。历史的逻辑与人民的选择，最终汇聚成中国共产党的诞生。
+  </div>
+</div>
+
+<div style="margin-top:12px">
+  <button onclick="sendPrompt('帮我写一段史纲学习心得，200字，关于改革开放的意义，语气真诚自然 ↗')" style="font-size:13px;padding:8px 16px;width:100%">生成关于改革开放的心得 ↗</button>
+</div>
+</div>
+
+</div>
+
+<script>
+function show(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+function tQ(el){el.classList.toggle('open')}
+</script>
